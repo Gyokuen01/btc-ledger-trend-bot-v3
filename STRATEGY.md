@@ -14,7 +14,7 @@ On each asset's 15-minute candle, from the log closes:
 - 14-bar log momentum above +0.5%.
 
 Qualifying assets are ranked by momentum; at most the **two strongest**
-are held. Each entry buys **60% of total holdings** (the second entry in a
+are held. Each entry buys **65% of total holdings** (the second entry in a
 step shrinks to whatever BTC is left, so the two entries together invest
 about 100%). No entry before 15 bars of history, no entry while the
 portfolio guard's sit-out is active, and no trade on the last step (an
@@ -65,30 +65,33 @@ order whose asset has no candle at the next step is discarded (no_candle).
 | EMA fast / slow | 5 / 16 (log close) |
 | Momentum window / threshold | 14 bars / +0.5% |
 | Max positions | 2 (strongest by momentum) |
-| Entry size | 60% of total holdings |
+| Entry size | 65% of total holdings |
 | Trailing stop | 8% from peak close |
 | EMA-gap exit | 2% below slow EMA |
 | Portfolio guard / sit-out | 4% drawdown / 24 steps |
 
-Neighbouring parameters score 1.069–1.073 on practice (EMA spans 5–12 /
+Neighbouring parameters score 1.069–1.074 on practice (EMA spans 5–12 /
 12–32, momentum window 12–20, threshold 0.5–0.8%, size 50–70%), so the
-choice sits in the middle of a plateau, not on a sharp peak. Two
-combinations that look marginally better on practice (e.g. slow EMA 12
-with size 65, score 1.0747) were rejected: they protect worse on the
-inverted stress window and are not more robust.
+choice sits in the middle of a plateau, not on a sharp peak. The size
+sweep (55/60/65/70 → 1.072153 / 1.072872 / 1.073597 / 1.072304) is a
+smooth hump; 65 was adopted in the v3.1 revision because it also cuts
+the worst drawdown (2.02% → 1.81%) while the 4% guard still caps the
+loss. One combination that looks marginally better on practice (slow EMA
+12 with size 65, score 1.0747) was rejected: it protects worse on the
+inverted stress window and is not more robust.
 
 ## Practice-window results (local simulator, exact integer ledger)
 
 | | Final BTC | Score | Worst DD | Trades |
 |---|---|---|---|---|
-| **v3 (this bot)** | **1.095046** | **1.072872** | **2.02%** | **2** |
+| **v3 (this bot)** | **1.093340** | **1.073597** | **1.81%** | **2** |
 | v2 (guarded trend bot) | 1.083814 | 1.063257 | 1.90% | 3 |
 | Buy & hold ETH | 1.088573 | 1.068868 | 1.81% | 1 |
 | Buy & hold RAY | 1.092053 | 1.040419 | 4.73% | 1 |
 | Median entry | — | 1.038853 | — | — |
 | Kit momentum baseline | 0.787967 | 0.620892 | 21.20% | 440 |
 
-The bot buys ETH 60% at step 13 and RAY (remaining ~40%) at step 41,
+The bot buys ETH 65% at step 13 and RAY (remaining ~35%) at step 41,
 then holds both to the end of the window. Split-half: the flat first
 half ends near 1.0007 (vs v2's 0.9878), the trending second half at
 1.0749 (vs v2's 1.0383). The improvement over v2 comes from entering

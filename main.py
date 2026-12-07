@@ -4,7 +4,7 @@
 #   - Per asset (ETH/SOL/RAY vs BTC) track EMA(5)/EMA(16) of the log close
 #     plus the 14-bar log momentum.
 #   - Enter when the fast EMA is above the slow EMA and the 14-bar momentum
-#     is above +0.5%, taking the two strongest assets by momentum, 60% of
+#     is above +0.5%, taking the two strongest assets by momentum, 65% of
 #     total holdings each (the second buy shrinks to whatever BTC is left).
 #   - Exit a position on a trailing stop of 8% from its peak close, or when
 #     the close falls 2% below the slow EMA.
@@ -36,7 +36,11 @@ EMA_SLOW = 16
 MOM_WIN = 14
 MOM_THR = 0.005      # +0.5% log momentum over MOM_WIN bars
 MAX_POS = 2
-SIZE = 60            # percent of total holdings per entry
+SIZE = 65            # percent of total holdings per entry (sweep 55/60/65/70
+                     # on practice: 1.072153 / 1.072872 / 1.073597 / 1.072304,
+                     # worst DD 2.24% / 2.02% / 1.81% / 1.77% — 65 is the
+                     # smooth peak of the size curve, and it also cuts the
+                     # worst drawdown; guard (4%) still caps the loss)
 TRAIL = 0.08         # trailing stop from the position's peak close
 EMA_GAP = 0.02       # exit when the close is 2% below the slow EMA
 GUARD = 0.04         # portfolio drawdown that triggers sell-all
